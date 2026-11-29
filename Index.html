@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Malimaginia</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="entrance-screen">
+
+    <button id="entrance-message" type="button">
+        everything is normal.
+    </button>
+
+</div>
+
+    <header>
+   <button id="sound-toggle" type="button" aria-pressed="true">
+    SOUND: ON
+</button>
+        <span>● IN DEVELOPMENT</span>
+    </header>
+
+    <main>
+
+        <!-- Bad Mesh -->
+        <div id="blob-container">
+        </div>
+
+        <!-- Game title -->
+        <h1>MALIMAGINIA</h1>
+
+        <p class="tagline">
+            Something doesn't feel right.
+        </p>
+
+        <!-- Development build -->
+        <button id="play-button">
+            ACCESS DEVELOPMENT BUILD ↗
+        </button>
+
+        <p class="platform">
+            Experimental access · Windows PC
+        </p>
+
+        <hr>
+
+        <!-- Navigation -->
+        <nav>
+            <button id="updates-button">UPDATES</button>
+            <button id="feedback-button">FEEDBACK</button>
+            <button id="instagram-button">INSTAGRAM</button>
+        </nav>
+
+
+    </main>
+    <div id="feedback-overlay">
+
+    <div id="feedback-panel">
+
+        <button id="feedback-close" aria-label="Close feedback">×</button>
+
+        <h2>FEEDBACK</h2>
+
+        <p>Something you noticed?</p>
+
+       <form
+    id="feedback-form"
+    action="https://formspree.io/f/mzerqjqa"
+    method="POST"
+>
+            <label for="feedback-name">Name (optional)</label>
+
+            <input
+                id="feedback-name"
+                name="name"
+                type="text"
+                placeholder="Anonymous"
+            >
+
+            <label for="feedback-email">Email (optional)</label>
+
+<input
+    id="feedback-email"
+    name="email"
+    type="email"
+    placeholder="If you'd like a response"
+>
+            <label for="feedback-type">Type of feedback</label>
+
+            <select id="feedback-type" name="type">
+
+                <option>General feedback</option>
+                <option>Bug report</option>
+                <option>Suggestion</option>
+                <option>Theory</option>
+                <option>Collaboration Inquiry</option>
+                <option>Other</option>
+
+            </select>
+
+            <label for="feedback-message">Message</label>
+
+            <textarea
+                id="feedback-message"
+                name="message"
+                placeholder="Tell me what you experienced..."
+                required
+            ></textarea>
+
+            <button type="submit">SEND FEEDBACK</button>
+            <p id="feedback-status" role="status"></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+   <script type="module" src="script.js"></script>
+
+   <div id="secret-overlay" aria-hidden="true">
+
+    <img
+        id="secret-smash"
+        src="screen-smash.png"
+        alt=""
+    >
+
+    <div id="secret-flash"></div>
+    <div id="secret-blackout"></div>
+
+    <div
+        id="secret-error"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="secret-error-title"
+    >
+
+        <div id="secret-error-titlebar">
+            <span>Malimaginia.exe</span>
+
+            <button
+                id="secret-error-close"
+                type="button"
+                aria-label="Close error"
+            >×</button>
+        </div>
+
+        <div id="secret-error-body">
+
+            <div id="secret-error-icon"><span>×</span></div>
+
+            <div id="secret-error-text">
+                <h3 id="secret-error-title">Something went wrong</h3>
+                <p>don't click that.</p>
+            </div>
+
+        </div>
+
+        <div id="secret-error-actions">
+            <button id="secret-sorry-1" type="button">sorry</button>
+            <button id="secret-sorry-2" type="button">sorry</button>
+        </div>
+
+    </div>
+
+   <div id="secret-crash-page">
+
+    <div id="secret-crash-content">
+
+        <img
+            id="secret-crash-icon"
+            src="aw-snap.png"
+            alt=""
+        >
+
+        <h2>Aw, Snap!</h2>
+
+        <p>Something went wrong while displaying this reality.</p>
+
+        <p id="secret-crash-code">
+            Error code: ERR_REALITY_MISMATCH
+        </p>
+
+        <div id="secret-crash-actions">
+
+            <span>Malimaginia — crash</span>
+
+            <button id="secret-reopen" type="button">
+                Reload
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<audio id="secret-error-sound" preload="auto" src="error.wav"></audio>
+<audio id="secret-smash-sound"
+    preload="auto"
+    src="glass-smash.wav">
+</audio>
+
+<audio id="secret-glitch-sound"
+    preload="auto"
+    src="secret-glitch.wav">
+</audio>
+
+
+</body>
+</html>
