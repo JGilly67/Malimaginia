@@ -248,6 +248,7 @@ let secretTriggered = false;
 
 let audioContext = null;
 let masterGain = null;
+let journalAmbienceGain = null;
 let soundEnabled = true;
 let droneOscillator = null;
 let droneGain = null;
@@ -280,10 +281,13 @@ const entranceMessages = [
     "who am i"
 ];
 let lastTime = startTime;
+let journalPauseStarted = null;
 
 function animate() {
 
     requestAnimationFrame(animate);
+    if (journalPauseStarted !== null)
+    return;
    
 
     // Elapsed time
@@ -892,10 +896,14 @@ reverb.buffer = reverbBuffer;
 const reverbGain = audioContext.createGain();
 reverbGain.gain.value = 0.12;
 
-masterGain.connect(reverb);
+journalAmbienceGain = audioContext.createGain();
+journalAmbienceGain.gain.value = 1;
+
+masterGain.connect(journalAmbienceGain);
+journalAmbienceGain.connect(reverb);
 reverb.connect(reverbGain);
 reverbGain.connect(audioContext.destination);
-    masterGain.connect(audioContext.destination);
+    journalAmbienceGain.connect(audioContext.destination);
 
     droneOscillator = audioContext.createOscillator();
     droneOscillator.type = "sine";
@@ -1079,3 +1087,882 @@ function playTwitchSound() {
     };
 
 }
+
+const journalHotspot =
+    document.getElementById("journal-hotspot");
+
+const journalCodeOverlay =
+    document.getElementById("journal-code-overlay");
+
+const journalCodeClose =
+    document.getElementById("journal-code-close");
+
+const journalDigits =
+    document.querySelectorAll("#journal-digits input");
+
+const journalSubmit =
+    document.getElementById("journal-code-submit");
+
+journalDigits.forEach((digit, index) => {
+
+    digit.addEventListener("input", () => {
+
+        digit.value = digit.value.replace(/[^0-9]/g, "");
+
+        if (digit.value && index < journalDigits.length - 1) {
+            journalDigits[index + 1].focus();
+        }
+
+    });
+
+    digit.addEventListener("keydown", (event) => {
+
+        if (event.key === "Backspace" &&
+            !digit.value && index > 0) {
+
+            journalDigits[index - 1].focus();
+
+        }
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+            journalSubmit.click();
+        }
+
+    });
+
+    digit.addEventListener("focus", () => {
+        digit.select();
+    });
+
+});
+
+async function rejectJournalCode() {
+
+    playJournalErk();
+
+    const order = Array.from(journalDigits)
+    .map(digit => ({ digit, random: Math.random() }))
+    .sort((a, b) => a.random - b.random);
+
+const animations = order.map(({ digit }, index) => {
+
+        return digit.animate(
+            [
+                {
+                    opacity: 1,
+                    filter: "blur(0px)"
+                },
+                {
+                    opacity: 0,
+                    filter: "blur(5px)"
+                }
+            ],
+            {
+                duration: 180,
+                delay: index * 110,
+                fill: "forwards"
+            }
+        );
+
+    });
+
+    await Promise.all(
+        animations.map(animation => animation.finished)
+    );
+
+    journalDigits.forEach(digit => {
+        digit.value = "";
+    });
+
+    animations.forEach(animation => {
+        animation.cancel();
+    });
+
+    if (!journalCodeOverlay.hidden) {
+        journalDigits[0].focus();
+    }
+}
+
+    const journalErkSound =
+    document.getElementById("journal-erk-sound");
+
+function playJournalErk() {
+
+    if (!soundEnabled)
+        return;
+
+    journalErkSound.currentTime = 0;
+    journalErkSound.volume = 0.15;
+
+    journalErkSound.playbackRate =
+        0.85 + Math.random() * 0.30;
+
+    journalErkSound.preservesPitch = false;
+
+    journalErkSound.play().catch(() => {});
+}
+const journalCooldownText =
+    document.getElementById("journal-cooldown");
+
+let journalCooldownUntil =
+    Number(sessionStorage.getItem("journalCooldownUntil")) || 0;
+
+function showJournalCooldown(firstTime = false) {
+
+    const duration = firstTime ? 5000 : 3200;
+    const gameTitle = document.querySelector("main h1");
+
+journalCooldownText.style.top =
+    (gameTitle.getBoundingClientRect().top - 24) + "px";
+
+    const seconds = Math.max(
+        0,
+        Math.ceil((journalCooldownUntil - Date.now()) / 1000)
+    );
+
+    journalCooldownText.textContent =
+        "you have " + seconds + " seconds";
+
+    journalCooldownText.getAnimations().forEach(animation => {
+        animation.cancel();
+    });
+
+    journalCooldownText.animate(
+        [
+            { opacity: 0 },
+            { opacity: 1, offset: 500 / duration },
+            { opacity: 1, offset: 1 - 700 / duration },
+            { opacity: 0 }
+        ],
+        {
+            duration: duration,
+            easing: "ease-in-out"
+        }
+    );
+
+}
+
+journalHotspot.addEventListener("click", () => {
+    if (Date.now() < journalCooldownUntil) {
+    showJournalCooldown();
+    return;
+}
+    journalCodeOverlay.hidden = false;
+    playJournalErk();
+    journalDigits.forEach(digit => {
+    digit.value = "";
+});
+
+journalDigits[0].focus();
+
+    const panel =
+        document.getElementById("journal-code-panel");
+
+    const scale = 1.4 + Math.random() * 1.4;
+
+    const rotation = (15 + Math.random() * 25) *
+        (Math.random() < 0.5 ? -1 : 1);
+
+    const offsetX = (Math.random() - 0.5) * 160;
+    const offsetY = (Math.random() - 0.5) * 100;
+
+    panel.animate(
+        [
+            {
+                transform: `
+                    translate(${offsetX}px, ${offsetY}px)
+                    rotate(${rotation}deg)
+                    scale(${scale})
+                `
+            },
+            {
+                transform: "none"
+            }
+        ],
+        {
+            duration: 80,
+            easing: "steps(1, end)"
+        }
+    );
+});
+
+journalCodeClose.addEventListener("click", () => {
+    journalCodeOverlay.hidden = true;
+});
+
+journalSubmit.addEventListener("click", async () => {
+
+    const code = Array.from(journalDigits)
+        .map(digit => digit.value)
+        .join("");
+
+    if (code.length !== 4 || journalSubmit.disabled)
+        return;
+
+    journalSubmit.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "https://malimaginia-journal.joshua-gillard7715.workers.dev/verify",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                 code,
+                 wantAssets: true
+                })
+            }
+        );
+
+       const assetResponse =
+    response.headers.get("Content-Type")
+    ?.includes("multipart/form-data");
+
+const result = response.ok && assetResponse
+    ? { success: true }
+    : await response.json();
+
+        if (journalCodeOverlay.hidden)
+            return;
+
+        if (response.status === 429) {
+
+    journalCodeOverlay.hidden = true;
+
+    journalCooldownUntil = Date.now() + 60000;
+
+    sessionStorage.setItem(
+        "journalCooldownUntil",
+        String(journalCooldownUntil)
+    );
+
+    showJournalCooldown(true);
+
+} else if (response.ok && result.success) {
+    await loadJournalTextures(response);
+
+if (journalCodeOverlay.hidden)
+    return;
+
+            journalCodeOverlay.hidden = true;
+
+            openJournal();
+
+        } else {
+
+            await rejectJournalCode();
+
+            if (!response.ok) {
+                console.warn("Journal response:", response.status);
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error("Journal connection failed:", error);
+
+    } finally {
+
+        journalSubmit.disabled = false;
+
+    }
+
+});
+
+const journalOverlay =
+    document.getElementById("journal-overlay");
+
+const journalBook =
+    document.getElementById("journal-book");
+function setJournalAmbience(quiet) {
+
+    if (!audioContext || !journalAmbienceGain)
+        return;
+
+    const now = audioContext.currentTime;
+
+    journalAmbienceGain.gain.cancelScheduledValues(now);
+
+    journalAmbienceGain.gain.setTargetAtTime(
+        quiet ? 0.08 : 1,
+        now,
+        0.35
+    );
+
+}
+
+let journalTextureUrls = [];
+
+async function loadJournalTextures(response) {
+
+    const assets = await response.formData();
+
+    const names = [
+        "journal-cover.png",
+        "journal-blank.png",
+        "journal-entry.png"
+    ];
+
+    const urls = [];
+
+    try {
+
+        for (const name of names) {
+
+            const file = assets.get(name);
+
+            if (!(file instanceof Blob))
+                throw new Error("Missing journal texture");
+
+            const url = URL.createObjectURL(file);
+
+            urls.push(url);
+
+            const image = new Image();
+            image.src = url;
+
+            await image.decode();
+        }
+
+    } catch (error) {
+
+        urls.forEach(url => URL.revokeObjectURL(url));
+        throw error;
+
+    }
+
+    journalTextureUrls.forEach(url => {
+        URL.revokeObjectURL(url);
+    });
+
+    journalTextureUrls = urls;
+
+    journalBook.style.setProperty(
+        "--journal-front", "url(" + urls[0] + ")"
+    );
+
+    journalBook.style.setProperty(
+        "--journal-blank", "url(" + urls[1] + ")"
+    );
+
+    journalBook.style.setProperty(
+        "--journal-entry", "url(" + urls[2] + ")"
+    );
+
+}
+let lastJournalAngle = 0;
+
+function randomizeJournalAngle() {
+
+    let angle;
+
+    do {
+        angle = Math.random() * 8 - 4;
+    } while (
+        Math.abs(angle - lastJournalAngle) < 1.5 ||
+        Math.abs(angle) < 0.7
+    );
+
+    lastJournalAngle = angle;
+
+    journalBook.style.setProperty(
+        "--journal-rest-angle",
+        angle + "deg"
+    );
+
+}
+
+const journalOpenSound =
+    document.getElementById("journal-open-sound");
+
+const journalCloseSound =
+    document.getElementById("journal-close-sound");
+
+function playJournalCoverSound(opening) {
+
+    if (!soundEnabled)
+        return;
+
+    const sound = opening
+        ? journalOpenSound
+        : journalCloseSound;
+
+    journalOpenSound.pause();
+    journalCloseSound.pause();
+
+    sound.currentTime = 0;
+
+    sound.volume = opening
+    ? 0.25 + Math.random() * 0.05
+    : 0.12 + Math.random() * 0.04;
+
+    sound.playbackRate =
+        1.0 + Math.random() * 0.15;
+
+    sound.preservesPitch = false;
+
+    sound.play().catch(() => {});
+
+}
+
+function openJournal() {
+    randomizeJournalAngle();
+    journalPauseStarted = performance.now();
+    setJournalAmbience(true);
+
+    journalOverlay.hidden = false;
+
+    journalOverlay.animate(
+        [
+            { opacity: 0 },
+            { opacity: 1 }
+        ],
+        {
+            duration: 1000,
+            easing: "ease-in-out"
+        }
+    );
+
+    journalBook.focus({ preventScroll: true });
+}
+
+let journalClosing = false;
+
+async function closeJournal() {
+
+    if (journalClosing || journalOverlay.hidden)
+        return;
+
+    journalClosing = true;
+    resetJournalTilt();
+
+    if (journalBook.classList.contains("is-open")) {
+        playJournalCoverSound(false);
+        randomizeJournalAngle();
+        journalBook.classList.remove("is-open");
+        resetJournalZoom();
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 1000)
+        );
+    }
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 1000)
+    );
+
+    const fade = journalBook.animate(
+        [
+            { opacity: 1 },
+            { opacity: 0 }
+        ],
+        {
+            duration: 800,
+            easing: "ease-in-out",
+            fill: "forwards"
+        }
+    );
+
+    await fade.finished;
+    const exitMessage = journalCooldownText;
+
+exitMessage.textContent = "writing helps.";
+
+exitMessage.classList.add("journal-writing-message");
+
+const gameTitle = document.querySelector("main h1");
+
+exitMessage.style.top =
+    (gameTitle.getBoundingClientRect().top - 24) + "px";
+
+const messageFade = exitMessage.animate(
+    [
+        { opacity: 0 },
+        { opacity: 1, offset: 0.10 },
+        { opacity: 1, offset: 0.50 },
+        { opacity: 0 }
+    ],
+    {
+        duration: 8000,
+        easing: "linear"
+    }
+);
+
+// Wait until the message begins fading out.
+await new Promise(resolve =>
+    setTimeout(resolve, 4000)
+);
+
+// Resume reality.
+if (journalPauseStarted !== null) {
+
+    const now = performance.now();
+
+    startTime += now - journalPauseStarted;
+    lastTime = now;
+
+    journalPauseStarted = null;
+
+    setJournalAmbience(false);
+
+}
+
+// Let the message finish disappearing.
+await messageFade.finished;
+exitMessage.classList.remove("journal-writing-message");
+exitMessage.textContent = "";
+
+journalOverlay.hidden = true;
+
+fade.cancel();
+
+journalClosing = false;
+}
+journalBook.addEventListener("click", () => {
+
+    if (journalClosing)
+        return;
+
+    if (journalBook.classList.contains("is-open")) {
+
+        playJournalCoverSound(false);
+
+        randomizeJournalAngle();
+
+        journalTiltStage.classList.remove("is-touching");
+
+        resetJournalZoom();
+
+        journalBook.classList.remove("is-open");
+
+    } else {
+
+        playJournalCoverSound(true);
+
+        resetJournalZoom();
+
+        journalBook.classList.add("is-open");
+
+    }
+
+});
+
+journalOverlay.addEventListener("click", event => {
+
+    if (event.target === journalOverlay) {
+        closeJournal();
+    }
+
+});
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape" && !journalOverlay.hidden) {
+        closeJournal();
+    }
+
+});
+
+const journalTiltStage =
+    document.getElementById("journal-tilt-stage");
+function resetJournalZoom() {
+    journalTouchScale = 1;
+    journalTouchX = 0;
+    journalTouchY = 0;
+
+    journalTiltStage.style.setProperty(
+        "--journal-zoom", "1"
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-pan-x", "0px"
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-pan-y", "0px"
+    );
+
+}
+
+function updateJournalZoom(event) {
+
+    if (!journalBook.classList.contains("is-open")) {
+        resetJournalZoom();
+        return;
+    }
+
+    const bounds = journalOverlay.getBoundingClientRect();
+
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+
+    const dx = event.clientX - centerX;
+    const dy = event.clientY - centerY;
+
+    const halfWidth = journalBook.offsetWidth;
+    const halfHeight = journalBook.offsetHeight / 2;
+
+    const hovering =
+        Math.abs(dx) <= halfWidth &&
+        Math.abs(dy) <= halfHeight;
+
+    if (!hovering) {
+        resetJournalZoom();
+        return;
+    }
+
+    const zoom = 1.85;
+
+    journalTiltStage.style.setProperty(
+        "--journal-zoom", zoom
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-pan-x",
+        -dx * (zoom - 1) + "px"
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-pan-y",
+        -dy * (zoom - 1) + "px"
+    );
+
+}
+function resetJournalTilt() {
+    resetJournalZoom();
+
+    journalTiltStage.style.setProperty(
+        "--journal-tilt-x", "0deg"
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-tilt-y", "0deg"
+    );
+
+}
+
+journalOverlay.addEventListener("pointermove", event => {
+
+    if (journalClosing || event.pointerType !== "mouse")
+        return;
+
+    const x =
+        (event.clientX / window.innerWidth) * 2 - 1;
+
+    const y =
+        (event.clientY / window.innerHeight) * 2 - 1;
+
+    updateJournalZoom(event);
+    const strength =
+        journalBook.classList.contains("is-open")
+            ? 7
+            : 14;
+
+    journalTiltStage.style.setProperty(
+        "--journal-tilt-x", y * strength + "deg"
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-tilt-y", -x * strength + "deg"
+    );
+
+});
+
+journalOverlay.addEventListener("pointerleave", event => {
+
+    if (event.pointerType === "mouse") {
+        resetJournalTilt();
+    }
+
+});
+
+let journalTouchScale = 1;
+let journalTouchX = 0;
+let journalTouchY = 0;
+
+let journalTouchGesture = null;
+let journalTouchMoved = false;
+let journalIgnoreTapUntil = 0;
+
+function touchDistance(touches) {
+
+    return Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY
+    );
+
+}
+
+function applyJournalTouchView() {
+
+    const maxX = Math.max(
+        0,
+        journalBook.offsetWidth * journalTouchScale -
+        window.innerWidth / 2
+    );
+
+    const maxY = Math.max(
+        0,
+        (journalBook.offsetHeight * journalTouchScale -
+        window.innerHeight) / 2
+    );
+
+    journalTouchX = Math.max(
+        -maxX, Math.min(maxX, journalTouchX)
+    );
+
+    journalTouchY = Math.max(
+        -maxY, Math.min(maxY, journalTouchY)
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-zoom", journalTouchScale
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-pan-x", journalTouchX + "px"
+    );
+
+    journalTiltStage.style.setProperty(
+        "--journal-pan-y", journalTouchY + "px"
+    );
+
+}
+
+journalOverlay.addEventListener("touchstart", event => {
+
+    if (journalClosing ||
+        !journalBook.classList.contains("is-open"))
+        return;
+
+    if (!journalTouchGesture &&
+        !journalBook.contains(event.target))
+        return;
+
+    if (event.touches.length === 2) {
+
+        event.preventDefault();
+
+        journalTouchMoved = true;
+
+        journalTouchGesture = {
+            type: "pinch",
+            distance: touchDistance(event.touches),
+            scale: journalTouchScale
+        };
+
+        journalTiltStage.classList.add("is-touching");
+
+    } else if (event.touches.length === 1) {
+
+        journalTouchMoved = false;
+
+        journalTouchGesture = {
+            type: "drag",
+            x: event.touches[0].clientX,
+            y: event.touches[0].clientY,
+            panX: journalTouchX,
+            panY: journalTouchY
+        };
+
+    }
+
+}, { passive: false });
+
+journalOverlay.addEventListener("touchmove", event => {
+
+    if (!journalTouchGesture || journalClosing)
+        return;
+
+    if (journalTouchGesture.type === "pinch" &&
+        event.touches.length === 2) {
+
+        event.preventDefault();
+
+        const ratio =
+            touchDistance(event.touches) /
+            journalTouchGesture.distance;
+
+        journalTouchScale = Math.max(
+            1,
+            Math.min(3, journalTouchGesture.scale * ratio)
+        );
+
+        applyJournalTouchView();
+
+    } else if (journalTouchGesture.type === "drag" &&
+        event.touches.length === 1 &&
+        journalTouchScale > 1) {
+
+        const dx =
+            event.touches[0].clientX - journalTouchGesture.x;
+
+        const dy =
+            event.touches[0].clientY - journalTouchGesture.y;
+
+        if (Math.abs(dx) + Math.abs(dy) > 5) {
+            journalTouchMoved = true;
+        }
+
+        if (journalTouchMoved) {
+
+            event.preventDefault();
+
+            journalTiltStage.classList.add("is-touching");
+
+            journalTouchX = journalTouchGesture.panX + dx;
+            journalTouchY = journalTouchGesture.panY + dy;
+
+            applyJournalTouchView();
+
+        }
+
+    }
+
+}, { passive: false });
+
+journalOverlay.addEventListener("touchend", event => {
+
+    if (journalTouchMoved) {
+
+        event.preventDefault();
+
+        journalIgnoreTapUntil = performance.now() + 300;
+
+    }
+
+    if (event.touches.length === 0) {
+
+        journalTouchGesture = null;
+        journalTouchMoved = false;
+
+        journalTiltStage.classList.remove("is-touching");
+
+    }
+
+}, { passive: false });
+
+journalOverlay.addEventListener("touchcancel", () => {
+
+    journalTouchGesture = null;
+    journalTouchMoved = false;
+
+    journalTiltStage.classList.remove("is-touching");
+
+});
+
+journalOverlay.addEventListener("click", event => {
+
+    if (performance.now() < journalIgnoreTapUntil) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+    }
+
+}, true);
