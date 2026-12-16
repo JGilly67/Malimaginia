@@ -58,8 +58,74 @@
             <button id="instagram-button">INSTAGRAM</button>
         </nav>
 
+<!-- Hidden journal entrance -->
+<button id="journal-hotspot" type="button"
+    aria-label="Hidden journal entrance">
+</button>
+
+<!-- Secret journal code -->
+<div id="journal-code-overlay" hidden>
+
+    <div id="journal-code-panel"
+        role="dialog"
+        aria-label="Secret code">
+
+        <button id="journal-code-close"
+            type="button"
+            aria-label="Close">×</button>
+
+        <div id="journal-digits">
+
+            <input type="text" inputmode="numeric"
+                maxlength="1" aria-label="Digit 1">
+
+            <input type="text" inputmode="numeric"
+                maxlength="1" aria-label="Digit 2">
+
+            <input type="text" inputmode="numeric"
+                maxlength="1" aria-label="Digit 3">
+
+            <input type="text" inputmode="numeric"
+                maxlength="1" aria-label="Digit 4">
+
+        </div>
+
+        <button id="journal-code-submit"
+            type="button"
+            aria-label="Submit code">→</button>
+
+    </div>
+
+</div>
 
     </main>
+    <div id="journal-cooldown" role="status"></div>
+<div id="journal-overlay" hidden
+    role="dialog"
+    aria-modal="true"
+    aria-label="Journal">
+
+    <div id="journal-tilt-stage">
+
+        <button id="journal-book"
+            type="button"
+            aria-label="Open journal">
+
+            <span class="journal-paper"></span>
+
+            <span class="journal-cover">
+                <span class="journal-cover-front"></span>
+                <span class="journal-cover-back"></span>
+            </span>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+
     <div id="feedback-overlay">
 
     <div id="feedback-panel">
@@ -216,6 +282,22 @@
     src="secret-glitch.wav">
 </audio>
 
+<audio id="journal-erk-sound"
+    src="journal-erk.wav"
+    preload="auto">
+</audio>
+
+<audio id="journal-open-sound"
+    src="journal-open.wav"
+    preload="auto">
+</audio>
+
+<audio id="journal-close-sound"
+    src="journal-close.mp3"
+    preload="auto">
+</audio>
+
 
 </body>
 </html>
+
